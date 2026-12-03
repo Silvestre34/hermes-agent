@@ -971,6 +971,7 @@ function entriesEqual(a: AgentPortalProjects, b: AgentPortalProjects): boolean {
 }
 
 /** Merge authoritative backend projects (`projects.list`) into an agent's cached project list.
+ *  Archived backend projects are dropped, so their session assignments prune with them.
  *  Preserves any local-only (`!backend`) fallback projects and valid manual session assignments.
  *  Skips writing `$portalAgentProjects` when nothing semantically changed. */
 export function mergeBackendPortalProjects(
@@ -978,7 +979,7 @@ export function mergeBackendPortalProjects(
   backendProjects: readonly BackendProjectRecord[]
 ): void {
   const entry = agentPortalProjectsFor($portalAgentProjects.get(), owner)
-  const mapped = backendProjects.map(projectInfoToPortalProject)
+  const mapped = backendProjects.filter(project => !project.archived).map(projectInfoToPortalProject)
   const backendIds = new Set(mapped.map(project => project.id))
   const localOnly = entry.projects.filter(project => !project.backend && !backendIds.has(project.id))
   const merged = [...mapped, ...localOnly]
